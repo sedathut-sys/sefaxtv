@@ -6,7 +6,7 @@ export const CHANNELS=Object.freeze([
   Object.freeze({"id":"euronews-en","name":"Euronews English","category":"Haber","language":"İngilizce","mode":"publisher","publisher":"https://www.euronews.com/live"}),
   Object.freeze({"id":"nasa-live","name":"NASA Live","category":"Bilim · Canlı etkinlik","language":"İngilizce","mode":"publisher","publisher":"https://www.nasa.gov/live/"}),
   Object.freeze({"id":"france24-embed","name":"France 24 English","category":"Haber","language":"İngilizce","mode":"publisher","publisher":"https://www.youtube.com/@France24_en/live","dubAllowed":false}),
-  Object.freeze({"id":"nasa-iss-embed","name":"NASA ISS — Uzay istasyonu","category":"Bilim · Canlı kamera","language":"İngilizce","mode":"youtube-candidate","videoId":"ROboUHfPUrU","url":"https://www.youtube.com/embed/ROboUHfPUrU","publisher":"https://www.nasa.gov/live/","dubAllowed":false})
+  Object.freeze({"id":"nasa-iss-embed","name":"NASA ISS — Uzay istasyonu","category":"Bilim · Canlı kamera","language":"İngilizce","mode":"publisher","publisher":"https://www.nasa.gov/live/","dubAllowed":false})
 ]);
 export const FAVORITES_KEY='sefaxtv.player039.favorites.v1';
 export function normalize(value){
