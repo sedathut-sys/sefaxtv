@@ -6,6 +6,16 @@ export function hlsDriver(host,report,source,emit){
   if(typeof v.requestVideoFrameCallback!=='function'||!Hls.isSupported()){emit('unsupported','mse');return {close(){}};}
   let closed=false,h=null,cb=null,live=false,lastSample=-Infinity;
   const gate=new FrameGate();
+  function metrics(){
+    let buffer=0;
+    for(let i=0;i<v.buffered.length;i++){
+      if(v.buffered.start(i)<=v.currentTime&&v.buffered.end(i)>=v.currentTime){
+        buffer=v.buffered.end(i)-v.currentTime;break;
+      }
+    }
+    const bw=h.bandwidthEstimate;
+    return {bufferSeconds:Math.max(0,buffer),bandwidthKbps:Number.isFinite(bw)&&bw>0?Math.round(bw/1000):null};
+  }
   function close(){if(closed)return;closed=true;if(cb!==null)v.cancelVideoFrameCallback(cb);h?.destroy();v.pause();v.removeAttribute('src');v.load();v.remove();report(null);}
   function fail(kind,reason){if(!closed){close();emit(kind,reason);}}
   host.append(v);
@@ -34,7 +44,7 @@ export function hlsDriver(host,report,source,emit){
         lastSample=t;
         const valid=live&&!document.hidden&&!v.paused&&!v.seeking&&!v.ended&&v.readyState>=2&&v.videoWidth>0&&v.videoHeight>0;
         if(gate.sample({t,p:m.mediaTime,n:m.presentedFrames,valid})){
-          emit('proof');report({...gate.result(),live,width:v.videoWidth,height:v.videoHeight,level:h.currentLevel,auto:h.autoLevelEnabled});
+          emit('proof');report({...gate.result(),live,width:v.videoWidth,height:v.videoHeight,level:h.currentLevel,auto:h.autoLevelEnabled,...metrics()});
         }else if(!valid||gate.count===0)report(null);
       }
       if(!closed)cb=v.requestVideoFrameCallback(frame);
