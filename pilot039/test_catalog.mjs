@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {CHANNELS,FAVORITES_KEY,normalize,searchChannels,readFavorites,writeFavorites} from '../pilot036/catalog.mjs';
+const c=[{id:'a',name:'İstanbul Haber',category:'Haber'},{id:'b',name:'Çocuk TV',category:'Eğitim'},{id:'c',name:'Spor Işık',category:'Spor'}];
+let raw=null;const storage={getItem:k=>{assert.equal(k,FAVORITES_KEY);return raw;},setItem:(k,v)=>{assert.equal(k,FAVORITES_KEY);raw=v;}};
+assert.equal(normalize(' İSTANBUL  IŞIK ÇĞÖÜ '),'istanbul isik cgou');
+const ids=(q,f=new Set(),only=false)=>searchChannels(c,q,f,only).map(x=>x.id);
+assert.deepEqual(ids('istanbul haber'),['a']);assert.deepEqual(ids('cocuk egitim'),['b']);assert.deepEqual(ids('ISIK'),['c']);assert.deepEqual(ids(''),['a','b','c']);assert.deepEqual(ids('none'),[]);
+assert.deepEqual(ids('haber',new Set(['a','b']),true),['a']);assert.deepEqual(ids('',new Set(['b']),true),['b']);
+raw='{"bad":true}';assert.equal(readFavorites(storage,c).size,0);raw='[broken';assert.equal(readFavorites(storage,c).size,0);
+raw='["a","a","unknown",null,"b"]';assert.deepEqual([...readFavorites(storage,c)],['a','b']);
+assert.equal(writeFavorites(storage,new Set(['c'])),true);assert.deepEqual([...readFavorites(storage,c)],['c']);
+const blocked={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}};assert.equal(readFavorites(blocked,c).size,0);assert.equal(writeFavorites(blocked,new Set()),false);
+assert.equal(CHANNELS.length,1);assert.equal(CHANNELS[0].id,'birgun');assert.equal(CHANNELS[0].url,'https://api-tv38.yayin.com.tr/birguntv/index.m3u8');
+console.log('PASS Turkish search, category, favorites filter, persistence, invalid storage, unknown IDs, reviewed source');
