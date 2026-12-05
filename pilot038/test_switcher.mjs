@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {Controller} from '../pilot036/controller.mjs';
+import {ChannelSwitcher} from '../pilot036/channel-switcher.mjs';
+let t=0,active=0,max=0,opens=[],states=[],emitters=[];
+const show=s=>states.push(s);
+const c=new Controller({clock:()=>t,show,open:(s,e)=>{opens.push(s.id);emitters.push(e);active++;max=Math.max(max,active);return{close(){active--;}};}});
+const sw=new ChannelSwitcher({controller:c,show,clock:()=>t});
+const a={id:'a',url:'/a'},b={id:'b',url:'/b'},d={id:'c',url:'/c'};
+sw.select(a);assert.deepEqual(opens,['a']);
+sw.select(a);assert.deepEqual(opens,['a']);
+emitters[0]('proof');sw.select(b);assert.equal(active,0);assert.equal(states.at(-1).state,'switching');
+t=50;sw.select(d);sw.select(d);t=199;sw.tick();assert.deepEqual(opens,['a']);t=200;sw.tick();assert.deepEqual(opens,['a','c']);
+emitters[0]('proof');assert.equal(c.state,'connecting');emitters[1]('proof');assert.equal(c.state,'playing');
+sw.select(d);assert.equal(active,1);
+emitters[1]('error');assert.equal(c.state,'retrying');sw.select(b);t+=150;sw.tick();assert.deepEqual(opens,['a','c','b']);t+=5000;sw.tick();assert.deepEqual(opens,['a','c','b']);
+sw.select(a);sw.stop();t+=1000;sw.tick();assert.equal(c.state,'idle');assert.equal(active,0);assert.deepEqual(opens,['a','c','b']);
+sw.select(a);emitters.at(-1)('denied','http-429');sw.select(a);assert.deepEqual(opens,['a','c','b','a','a']);sw.stop();assert.equal(max,1);
+console.log('PASS last selection wins, same channel no restart, old callbacks ignored, pending retry cancelled, stop cancels switch, explicit retry, one active driver');
