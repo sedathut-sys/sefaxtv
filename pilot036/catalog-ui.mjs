@@ -24,9 +24,9 @@ export function mountCatalog({root,channels,onSelect,onPublisher=()=>{},storage}
       const name=doc.createElement('strong');name.textContent=channel.name;
       const category=doc.createElement('small');category.textContent=channel.category+(channel.language?' · '+channel.language:'');
       play.append(name,category);
-      if(external||channel.mode==='lab-hls'){
+      if(external||channel.mode==='lab-hls'||channel.mode==='youtube-candidate'){
         const mode=doc.createElement('small');
-        mode.textContent=external?'Yayıncının sitesinde aç ↗':'HLS laboratuvar testi';
+        mode.textContent=external?'Yayıncının sitesinde aç ↗':channel.mode==='youtube-candidate'?'YouTube · gömme adayı · orijinal ses':'HLS laboratuvar testi';
         play.append(mode);
       }
       if(!external){
