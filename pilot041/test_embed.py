@@ -2,7 +2,7 @@
 import functools,http.server,json,pathlib,threading
 from playwright.sync_api import sync_playwright
 root=pathlib.Path(__file__).resolve().parent.parent
-out=root/'pilot041-results';out.mkdir(exist_ok=True)
+out=root/'pilot042-results';out.mkdir(exist_ok=True)
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
@@ -19,10 +19,10 @@ try:
             else:route.abort()
         context.route('**/*',guard)
         page=context.new_page();page.goto(base+'/pilot036/')
-        page.locator('[data-channel="france24-embed"]').wait_for()
+        page.locator('button[data-channel="france24-embed"]').wait_for()
         assert page.locator('[data-channel]').count()==7 and requests==[]
         assert page.locator('iframe,video').count()==0
-        page.locator('[data-channel="france24-embed"]').click()
+        page.locator('button[data-channel="france24-embed"]').click()
         page.wait_for_function("document.querySelector('#status').dataset.state==='manual'")
         frame=page.locator('#host iframe');frame.wait_for()
         assert frame.get_attribute('src')==allowed[0]
@@ -30,9 +30,9 @@ try:
         assert 'Dublaj yok' in page.locator('#status').inner_text()
         page.wait_for_timeout(500)
         assert requests==allowed[:1] and page.locator('iframe,video').count()==1
-        page.locator('[data-channel="france24-embed"]').click();page.wait_for_timeout(250)
+        page.locator('button[data-channel="france24-embed"]').click();page.wait_for_timeout(250)
         assert requests==allowed[:1]
-        page.locator('[data-channel="nasa-iss-embed"]').click()
+        page.locator('button[data-channel="nasa-iss-embed"]').click()
         page.wait_for_function("document.querySelector('#host iframe')?.src.includes('ROboUHfPUrU')")
         page.wait_for_timeout(500)
         assert page.locator('iframe,video').count()==1 and requests==allowed

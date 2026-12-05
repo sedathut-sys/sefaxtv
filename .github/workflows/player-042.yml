@@ -1,0 +1,59 @@
+name: SefaXTV 0.42 integrated player
+on:
+  push:
+    branches: ['lab/sefaxtv-player-v042']
+    paths: ['pilot036/**','pilot041/**','pilot042/**','.github/workflows/player-042.yml']
+permissions:
+  contents: read
+jobs:
+  local-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node pilot041/test_embed.mjs
+      - run: npm install --no-save --package-lock=false hls.js@1.6.13 esbuild@0.25.5
+      - run: ./node_modules/.bin/esbuild pilot027/vendor-entry.mjs --bundle --platform=browser --format=esm --outfile=pilot036/vendor/hls.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.52.0
+      - run: |
+          if ! command -v google-chrome >/dev/null; then python -m playwright install --with-deps chrome; fi
+      - run: python pilot041/test_embed.py
+      - run: python pilot042/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SefaXTV-player042
+          path: player042-package/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: player042-local-evidence
+          path: pilot042-results/
+          if-no-files-found: ignore
+          retention-days: 14
+  provider:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python pilot042/probe_oembed.py
+      - run: python -m pip install playwright==1.52.0
+      - run: |
+          if ! command -v google-chrome >/dev/null; then python -m playwright install --with-deps chrome; fi
+      - run: python pilot042/verify_provider.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: player042-provider-evidence
+          path: pilot042-results/
+          if-no-files-found: ignore
+          retention-days: 14
