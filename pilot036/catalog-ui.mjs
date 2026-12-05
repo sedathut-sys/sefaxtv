@@ -1,5 +1,5 @@
 import {readFavorites,writeFavorites,searchChannels} from './catalog.mjs';
-export function mountCatalog({root,channels,onSelect,storage}){
+export function mountCatalog({root,channels,onSelect,onPublisher=()=>{},storage}){
   const $=id=>root.querySelector('#'+id);
   const query=$('channel-query'),only=$('only-favorites'),list=$('channel-list'),empty=$('channel-empty'),notice=$('favorite-notice');
   const doc=root.ownerDocument||root;
@@ -12,12 +12,27 @@ export function mountCatalog({root,channels,onSelect,storage}){
     let focus=null;
     for(const channel of visible){
       const row=doc.createElement('li');row.className='channel-row';
-      const play=doc.createElement('button');play.type='button';play.className='channel-play';play.dataset.channel=channel.id;
+      const external=channel.mode==='publisher';
+      const play=doc.createElement(external?'a':'button');
+      play.className='channel-play';play.dataset.channel=channel.id;
+      if(external){
+        play.href=channel.publisher;play.target='_blank';play.rel='noopener noreferrer';
+        play.dataset.mode='publisher';
+        play.setAttribute('aria-label',channel.name+' — yayıncının sitesinde aç (yeni sekme)');
+        play.addEventListener('click',()=>onPublisher(channel));
+      }else{play.type='button';play.dataset.mode=channel.mode||'test';}
       const name=doc.createElement('strong');name.textContent=channel.name;
-      const category=doc.createElement('small');category.textContent=channel.category;
+      const category=doc.createElement('small');category.textContent=channel.category+(channel.language?' · '+channel.language:'');
       play.append(name,category);
-      play.setAttribute('aria-pressed',String(selected===channel.id));
-      play.addEventListener('click',()=>onSelect(channel));
+      if(external||channel.mode==='lab-hls'){
+        const mode=doc.createElement('small');
+        mode.textContent=external?'Yayıncının sitesinde aç ↗':'HLS laboratuvar testi';
+        play.append(mode);
+      }
+      if(!external){
+        play.setAttribute('aria-pressed',String(selected===channel.id));
+        play.addEventListener('click',()=>onSelect(channel));
+      }
       const fav=doc.createElement('button');fav.type='button';fav.className='channel-favorite';fav.dataset.favorite=channel.id;
       const isFavorite=favorites.has(channel.id);
       fav.textContent=isFavorite?'★':'☆';
@@ -37,5 +52,5 @@ export function mountCatalog({root,channels,onSelect,storage}){
   query.addEventListener('input',()=>render());
   only.addEventListener('change',()=>render());
   render();
-  return {setSelected(id){selected=id;for(const button of list.querySelectorAll('[data-channel]'))button.setAttribute('aria-pressed',String(button.dataset.channel===id));}};
+  return {setSelected(id){selected=id;for(const button of list.querySelectorAll('button[data-channel]'))button.setAttribute('aria-pressed',String(button.dataset.channel===id));}};
 }

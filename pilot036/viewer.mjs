@@ -17,7 +17,7 @@ const show=({state,reason,attempt,source})=>{
 const c=new Controller({open:(s,emit)=>hlsDriver(host,report,s,emit),show});
 const channels=new ChannelSwitcher({controller:c,show});
 let storage;try{storage=window.localStorage;}catch{}
-catalogUI=mountCatalog({root:document,channels:CHANNELS,onSelect:s=>channels.select(s),storage});
+catalogUI=mountCatalog({root:document,channels:CHANNELS,onSelect:s=>{if(s.mode==='lab-hls')channels.select(s);},onPublisher:()=>channels.stop(),storage});
 $('stop').onclick=()=>channels.stop();
 setInterval(()=>channels.tick(),50);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)channels.stop();});window.addEventListener('pagehide',()=>channels.stop());

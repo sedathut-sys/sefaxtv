@@ -10,5 +10,5 @@ raw='{"bad":true}';assert.equal(readFavorites(storage,c).size,0);raw='[broken';a
 raw='["a","a","unknown",null,"b"]';assert.deepEqual([...readFavorites(storage,c)],['a','b']);
 assert.equal(writeFavorites(storage,new Set(['c'])),true);assert.deepEqual([...readFavorites(storage,c)],['c']);
 const blocked={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}};assert.equal(readFavorites(blocked,c).size,0);assert.equal(writeFavorites(blocked,new Set()),false);
-assert.equal(CHANNELS.length,1);assert.equal(CHANNELS[0].id,'birgun');assert.equal(CHANNELS[0].url,'https://api-tv38.yayin.com.tr/birguntv/index.m3u8');
+assert.equal(CHANNELS.length,5);assert.equal(CHANNELS[0].id,'birgun');assert.equal(CHANNELS[0].url,'https://api-tv38.yayin.com.tr/birguntv/index.m3u8');
 console.log('PASS Turkish search, category, favorites filter, persistence, invalid storage, unknown IDs, reviewed source');

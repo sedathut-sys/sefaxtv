@@ -1,6 +1,10 @@
-// Bundled, reviewed sources only. Not the signed LAB catalog; no remote catalog imports.
+// Bundled official publisher links; only historical Bir Gun HLS remains a separate lab source.
 export const CHANNELS=Object.freeze([
-  Object.freeze({id:'birgun',name:'Bir Gün TV',category:'Haber',url:'https://api-tv38.yayin.com.tr/birguntv/index.m3u8',publisher:'https://www.birguntv.com.tr/canli-tv'})
+  Object.freeze({"id":"birgun","name":"Bir Gün TV","category":"Haber","language":"Türkçe","mode":"lab-hls","url":"https://api-tv38.yayin.com.tr/birguntv/index.m3u8","publisher":"https://www.birguntv.com.tr/canli-tv"}),
+  Object.freeze({"id":"trthaber","name":"TRT Haber","category":"Haber","language":"Türkçe","mode":"publisher","publisher":"https://www.trthaber.com/canli-yayin-izle.html"}),
+  Object.freeze({"id":"aljazeera-en","name":"Al Jazeera English","category":"Haber","language":"İngilizce","mode":"publisher","publisher":"https://www.aljazeera.com/video/live"}),
+  Object.freeze({"id":"euronews-en","name":"Euronews English","category":"Haber","language":"İngilizce","mode":"publisher","publisher":"https://www.euronews.com/live"}),
+  Object.freeze({"id":"nasa-live","name":"NASA Live","category":"Bilim · Canlı etkinlik","language":"İngilizce","mode":"publisher","publisher":"https://www.nasa.gov/live/"})
 ]);
 export const FAVORITES_KEY='sefaxtv.player039.favorites.v1';
 export function normalize(value){
@@ -8,7 +12,7 @@ export function normalize(value){
 }
 export function searchChannels(channels,query,favorites,onlyFavorites=false){
   const words=normalize(query).split(' ').filter(Boolean);
-  return channels.filter(c=>(!onlyFavorites||favorites.has(c.id))&&words.every(w=>normalize(c.name+' '+c.category).includes(w)));
+  return channels.filter(c=>(!onlyFavorites||favorites.has(c.id))&&words.every(w=>normalize(c.name+' '+c.category+' '+(c.language||'')).includes(w)));
 }
 export function readFavorites(storage,channels){
   try{

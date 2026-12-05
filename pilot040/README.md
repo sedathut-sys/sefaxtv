@@ -1,0 +1,8 @@
+# 0.40 — Resmî yayıncı bağlantıları (5 Aralık 2026)
+0.39 run 47559510598 job 145797268670 PASS, artifact 15949121537; 1 gerçek kaynak listesi, 3 kurmaca test kaydı, favori reload, 390 px taşma yok, dış istek engellendi.
+0.40 katalog 5 kayıt: önceki Bir Gün TV HLS yalnız LAB olarak korunur (önceki görüntü/ses PASS, güncel doğrudan kullanım izni doğrulanmadı); 4 yeni resmî yayıncı sayfası, uygulama içinde yeniden iletim yok:
+- TRT Haber: https://www.trthaber.com/canli-yayin-izle.html ; koşullar https://www.trt.net.tr/kurumsal/kullanim-kosullari
+- Al Jazeera English: https://www.aljazeera.com/video/live
+- Euronews English: https://www.euronews.com/live ; koşullar https://tr.euronews.com/terms-and-conditions
+- NASA Live: https://www.nasa.gov/live/ ; medya rehberi https://www.nasa.gov/nasa-brand-center/images-and-media/ ; etkinlik yayını, 7/24 konuşma garantisi yok.
+Resmî canlı sayfalar web araştırmasında bulunmuştur. Bu, medya oynatıldığı veya yeniden yayın/dublaj hakkı olduğu anlamına gelmez. Yeni kayıtlar yalnız normal bağlantı ile yayıncının sayfasını yeni sekmede açar (noopener noreferrer); HLS URL veya iframe yok. Erişim kısıtlarına müdahale edilmez. Dil araması, mevcut favori anahtarı, tek yerel oynatıcı ve tıklama öncesi ağ isteği yok. Testte yeni sekme istekleri yerel sahte HTML ile karşılanır; gerçek yayıncıya CI isteği yok. Doğrudan oynatma sayısı artırılmadı, güncel gerçek yayın oynatma ölçülmedi. Ana dal/dublaj motoru değişmez. Kırmızı Bülten yok. Zorunlu servis maliyeti 0 TL. Sıradaki iş: sonuçları doğrula; açıkça desteklenen resmî embed seçeneklerini tek tek değerlendir, izin ve gerçek kare kanıtı olmadan doğrudan kaynak ekleme.
