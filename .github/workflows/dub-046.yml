@@ -1,0 +1,28 @@
+name: SefaXTV 0.46 portable speech segmentation
+on:
+  push:
+    branches: ['lab/sefaxtv-dub-v046']
+    paths: ['pilot046/**','.github/workflows/dub-046.yml']
+permissions:
+  contents: read
+jobs:
+  portable-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node pilot046/test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.52.0
+      - run: python -m playwright install --with-deps chromium firefox webkit
+      - run: python pilot046/test_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dub046-segment-evidence
+          path: pilot046/results/
+          retention-days: 14
