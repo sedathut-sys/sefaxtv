@@ -143,3 +143,6 @@ Sıradaki iş: 0.47 gerçek medya kontrollü testlerini doğrula, sıcak model k
 Yerel çalıştırma (mevcut ortam, üç geçerli yerel örnek): python pilot048/benchmark.py --owned-input --report YENI_RAPOR.json ornek1.ts ornek2.ts ornek3.ts
 
 Sıradaki iş: 0.48 kontrat testi ve gerçek yerel performans ölçümü; ertelenen Codex emri ile birleştir, yeni gereksiz laboratuvar sürümleri üretme.
+
+## 0.48 doğrulaması — 6 Aralık 2026
+Run 47626237179, job 146008207461: SUCCESS. Python compile PASS, benchmark contract 2/2 PASS (0.140 s); lazy ASR generator tüketim süresi ve eşleştirilmiş mock worker ölçümü doğrulandı. Gerçek model inference, gerçek RTF, CPU/RAM ve Android hızı ölçülmedi. Kod değişikliği yok; ayrı Codex emri research/CODEX_PERFORMANS_048.md. Önceki ertelenen emir bu güncellenmiş emirle birleştirildi. Codex çalıştırılmadı. Ana dal, 0.35 ve yerel dosyalar korunur. Kırmızı Bülten yok.
