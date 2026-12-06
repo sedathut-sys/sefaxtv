@@ -1,0 +1,2 @@
+# 0.51 tarayıcı doğrulama engeli (6 Aralık 2026)
+Run 47654767708 job 146098536926: birim test PASS, tarayıcı FAIL. Ham log: Page.wait_for_function EvalError, script-src 'self' CSP unsafe-eval reddi. Gerçek oynatma etiketi kanıtlanmadı; bu hata uygulamanın kendisinin başarısız olduğunu da kanıtlamaz. 0.52 dalında sadece tarayıcı test gözlemi locator/expect ve doğrudan medya elementi kontrollerine çevrildi. CSP ve üretim dosyaları değişmedi. Ayrı hedefli workflow; paket yeniden derlenmez. Önceki 0.51 dalı korunur. Kırmızı Bülten yok.

@@ -1,6 +1,6 @@
 """Real HLS playback of controlled uploaded WebM; simulated AI. No external media."""
 import pathlib,tempfile,subprocess,threading,time,urllib.request
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from start import GuardedCapture,assets,serve
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def ff(*args):subprocess.run(["ffmpeg","-nostdin","-v","error","-y",*map(str,args)],check=True,timeout=20)
@@ -35,15 +35,17 @@ with tempfile.TemporaryDirectory() as td:
         with sync_playwright() as p:
             b=p.chromium.launch(channel="chrome")
             page=b.new_page();page.goto(url)
-            page.wait_for_function("!document.querySelector('#play').disabled")
+            expect(page.locator("#play")).to_be_enabled(timeout=10000)
             page.click("#play")
-            page.wait_for_function("document.querySelector('#audio-mode').dataset.mode==='dub' && document.querySelector('#v').currentTime>0.4",timeout=20000)
-            page.evaluate("document.querySelector('#v').muted=true")
-            page.wait_for_function("document.querySelector('#audio-mode').dataset.mode==='muted'")
-            page.evaluate("document.querySelector('#v').muted=false")
-            page.wait_for_function("document.querySelector('#audio-mode').dataset.mode==='original' && document.querySelector('#v').currentTime>4.4",timeout=15000)
-            page.evaluate("document.querySelector('#v').pause()")
-            page.wait_for_function("document.querySelector('#audio-mode').dataset.mode==='unknown'")
+            expect(page.locator("#audio-mode")).to_have_attribute("data-mode","dub",timeout=20000)
+            assert page.locator("#v").evaluate("(v) => !v.paused && v.readyState>=2")
+            page.locator("#v").evaluate("(v) => { v.muted=true; }")
+            expect(page.locator("#audio-mode")).to_have_attribute("data-mode","muted",timeout=3000)
+            page.locator("#v").evaluate("(v) => { v.muted=false; }")
+            expect(page.locator("#audio-mode")).to_have_attribute("data-mode","original",timeout=15000)
+            assert page.locator("#v").evaluate("(v) => v.currentTime>=4.0 && !v.paused")
+            page.locator("#v").evaluate("(v) => v.pause()")
+            expect(page.locator("#audio-mode")).to_have_attribute("data-mode","unknown",timeout=3000)
             page.click("#stop");assert s.stop.wait(3)
             b.close()
         print("PASS actual HLS playback label dub -> muted -> original -> paused; stop",flush=True)
