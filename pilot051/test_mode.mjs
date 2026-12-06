@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {modeAt} from './audio-mode.mjs';
+const rows=[{index:0,mode:'dub'},{index:1,mode:'original'},{index:2,mode:'dub'}];
+const frag={type:'main',sn:1,start:4.2,duration:4.2};
+const base={rows,frag,time:5,active:true,muted:false};
+assert.equal(modeAt(base),'original');
+assert.equal(modeAt({...base,rows:[...rows,{index:3,mode:'dub'}]}),'original');
+assert.equal(modeAt({...base,frag:{...frag,sn:0,start:0},time:1}),'dub');
+for(const change of [{active:false},{time:8.4},{time:0},{rows:[]},{frag:{...frag,sn:'1'}},{frag:{...frag,type:'audio'}},{frag:null},{time:NaN}])assert.equal(modeAt({...base,...change}),'unknown');
+assert.equal(modeAt({...base,muted:true}),'muted');
+console.log('PASS mode matches playing fragment, not latest processed row; unknown and mute handling');

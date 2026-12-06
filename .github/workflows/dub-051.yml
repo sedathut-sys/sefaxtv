@@ -1,0 +1,27 @@
+name: SefaXTV 0.51 playback audio mode
+on:
+  push:
+    branches: ['lab/sefaxtv-dub-v051']
+    paths: ['pilot051/**','.github/workflows/dub-051.yml']
+permissions:
+  contents: read
+jobs:
+  playback-label:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node pilot051/test_mode.mjs && node --check pilot051/app.mjs
+      - run: npm install --no-save --package-lock=false hls.js@1.6.13 esbuild@0.25.5
+      - run: ./node_modules/.bin/esbuild pilot026/vendor-entry.mjs --bundle --platform=browser --format=esm --outfile=pilot051/hls.mjs
+      - run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: python -m pip install playwright==1.52.0
+      - run: |
+          if ! command -v google-chrome >/dev/null; then python -m playwright install --with-deps chrome; fi
+      - run: python pilot051/test_browser.py
