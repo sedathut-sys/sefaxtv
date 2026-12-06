@@ -1,0 +1,19 @@
+name: SefaXTV 0.50 guarded tab capture integration
+on:
+  push:
+    branches: ['lab/sefaxtv-dub-v050']
+    paths: ['pilot050/**','.github/workflows/dub-050.yml']
+permissions:
+  contents: read
+jobs:
+  capture-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          command -v ffmpeg && command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: python -m py_compile pilot050/*.py && python pilot050/test_capture_guard.py
