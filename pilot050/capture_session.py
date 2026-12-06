@@ -47,7 +47,7 @@ class GuardedCapture(CaptureSession):
                 webm.write_bytes(data)
                 slot=convert(webm,src)
                 if self.stop.is_set():break
-                decision=guard.choose(src,dst,arrival+self.budget,lambda:worker.run(src,dst,slot,self.domain),lambda:verify(src,dst,slot))
+                decision=guard.choose(src,dst,arrival+self.budget,lambda src=src,dst=dst,slot=slot:worker.run(src,dst,slot,self.domain),lambda src=src,dst=dst,slot=slot:verify(src,dst,slot))
                 if self.stop.is_set():break
                 target=self.public/f"seg-{i}.ts";tmp=target.with_suffix(".tmp")
                 shutil.copyfile(decision.path,tmp);os.replace(tmp,target)
