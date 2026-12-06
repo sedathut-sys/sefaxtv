@@ -1,0 +1,29 @@
+name: SefaXTV 0.52 integrated local package
+on:
+  push:
+    branches: ['lab/sefaxtv-dub-v052']
+    paths: ['pilot052/**','.github/workflows/dub-052.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm install --no-save --package-lock=false hls.js@1.6.13 esbuild@0.25.5
+      - run: ./node_modules/.bin/esbuild pilot026/vendor-entry.mjs --bundle --platform=browser --format=esm --outfile=pilot052/hls.mjs
+      - run: cp node_modules/hls.js/LICENSE pilot052/HLS-LICENSE
+      - run: python pilot052/test_bundle.py
+      - run: python pilot052/bundle.py --output sefaxtv-local --hls pilot052/hls.mjs --license pilot052/HLS-LICENSE --zip SefaXTV-0.52-local.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SefaXTV-0.52-local
+          path: SefaXTV-0.52-local.zip
+          retention-days: 14
