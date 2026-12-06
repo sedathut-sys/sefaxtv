@@ -1,0 +1,20 @@
+name: SefaXTV 0.45 lightweight dubbing experiments
+on:
+  push:
+    branches: ['lab/sefaxtv-dub-v045']
+    paths: ['pilot045/**','.github/workflows/dub-045.yml']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile pilot045/*.py
+      - run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - run: python pilot045/test_experiments.py
