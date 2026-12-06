@@ -1,0 +1,17 @@
+name: SefaXTV 0.48 warm model benchmark contract
+on:
+  push:
+    branches: ['lab/sefaxtv-dub-v048']
+    paths: ['pilot048/**','.github/workflows/dub-048.yml']
+permissions:
+  contents: read
+jobs:
+  benchmark-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile pilot048/*.py && python pilot048/test_benchmark.py
